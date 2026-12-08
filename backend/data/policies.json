@@ -1,0 +1,27 @@
+{
+  "change_windows": [
+    {
+      "id": "CW-TIER0-PROD",
+      "tier": "Tier-0",
+      "allowed_days": ["Tuesday", "Wednesday", "Thursday"],
+      "allowed_utc_hours": [2, 10],
+      "requires_approval_from": ["SRE Lead", "Service Owner"],
+      "freeze_active": false,
+      "max_concurrent_deploys": 1
+    },
+    {
+      "id": "CW-TIER1-PROD",
+      "tier": "Tier-1",
+      "allowed_days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "allowed_utc_hours": [0, 18],
+      "requires_approval_from": ["Service Owner"],
+      "freeze_active": false,
+      "max_concurrent_deploys": 3
+    }
+  ],
+  "blocked_conditions": [
+    "open_sev1_incident",
+    "error_budget_exhausted_under_10_percent",
+    "weekend_tier0_rollout"
+  ]
+}

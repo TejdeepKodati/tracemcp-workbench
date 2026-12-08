@@ -1,0 +1,127 @@
+<div class="console-shell">
+  <header class="top-bar">
+    <div class="brand-group">
+      <svg
+        class="brand-mark"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="2.5" y="3.5" width="6" height="5" rx="1" stroke="currentColor" stroke-width="1.75" />
+        <rect x="15.5" y="3.5" width="6" height="5" rx="1" stroke="#F59E0B" stroke-width="1.75" />
+        <rect x="9" y="15.5" width="6" height="5" rx="1" stroke="#10B981" stroke-width="1.75" />
+        <path d="M8.5 6H15.5M5.5 8.5V12.5H12V15.5M18.5 8.5V12.5H12" stroke="currentColor" stroke-width="1.5" />
+      </svg>
+      <div class="brand-copy">
+        <h1 class="brand-name display-font">TraceMCP</h1>
+        <span class="brand-proto mono">MCP / JSON-RPC 2.0</span>
+      </div>
+    </div>
+
+    <nav class="nav-switcher" role="tablist" aria-label="Console Views">
+      <button
+        type="button"
+        role="tab"
+        class="nav-tab"
+        [class.active]="activeView() === 'trace'"
+        [attr.aria-selected]="activeView() === 'trace'"
+        (click)="activeView.set('trace')"
+      >
+        Live Agent &amp; Trace
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="nav-tab"
+        [class.active]="activeView() === 'catalog'"
+        [attr.aria-selected]="activeView() === 'catalog'"
+        (click)="activeView.set('catalog')"
+      >
+        MCP Tool Catalog
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="nav-tab"
+        [class.active]="activeView() === 'evals'"
+        [attr.aria-selected]="activeView() === 'evals'"
+        (click)="activeView.set('evals')"
+      >
+        Eval Benchmark
+      </button>
+    </nav>
+
+    <div class="status-cluster">
+      <span class="badge badge-amber">
+        {{ health()?.default_mode === 'llm' ? 'LLM Mode' : 'Deterministic Mode' }}
+      </span>
+      <span class="mcp-pill mono">
+        <span
+          class="status-dot"
+          [class.online]="healthStatus() === 'online'"
+          [class.checking]="healthStatus() === 'checking'"
+          [class.offline]="healthStatus() === 'offline'"
+          aria-hidden="true"
+        ></span>
+        <span>
+          {{ healthStatus() === 'online' ? (health()?.mcp_server + ' · ' + health()?.tools_count + ' tools') : healthStatus() }}
+        </span>
+      </span>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    @if (activeView() === 'trace') {
+      <app-trace-workbench
+        [traces]="traces()"
+        [scenarios]="scenarios()"
+        [tools]="tools()"
+        [loadingTraces]="loadingTraces()"
+        [running]="runningAgent()"
+        [errorMessage]="traceError()"
+        [selectedRunId]="selectedRunId()"
+        (runRequested)="handleRunAgent($event)"
+        (runSelected)="selectedRunId.set($event)"
+        (clearError)="traceError.set(null)"
+      />
+    }
+
+    @if (activeView() === 'catalog') {
+      <app-mcp-catalog
+        [tools]="tools()"
+        [calling]="callingTool()"
+        [callError]="toolCallError()"
+        [lastResponse]="lastToolResponse()"
+        (invokeRequested)="handleInvokeMcpTool($event)"
+      />
+    }
+
+    @if (activeView() === 'evals') {
+      <app-eval-benchmark
+        [report]="evalReport()"
+        [running]="runningEvals()"
+        [errorMessage]="evalError()"
+        (runEvalsRequested)="handleRunEvals()"
+      />
+    }
+  </main>
+
+  <footer class="status-footer">
+    <div class="footer-telemetry mono">
+      <span>SQLite Telemetry Store</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>stdio + HTTP Bridge</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>{{ tools().length || 4 }} MCP Tools</span>
+    </div>
+
+    <a
+      href="https://github.com/TejdeepKodati/tracemcp-workbench"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="footer-credit"
+    >made with &#9829; by Tejdeep</a>
+  </footer>
+</div>
